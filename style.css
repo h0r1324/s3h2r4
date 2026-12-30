@@ -57,7 +57,11 @@ textarea{display:block;width:100%;height:min(440px,55vh);padding:12px 0;font:inh
 @media(max-width:700px){.text{width:100%}.project{margin-bottom:56px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* 커서: 홈 배경 조형물의 윤곽 */
-html,dialog{cursor:url(assets/cursor.png) 14 14,auto;cursor:image-set(url(assets/cursor.png) 1x,url(assets/cursor@2x.png) 2x) 14 14,auto}
-a,button{cursor:url(assets/cursor-link.png) 16 16,pointer;cursor:image-set(url(assets/cursor-link.png) 1x,url(assets/cursor-link@2x.png) 2x) 16 16,pointer}
-textarea{cursor:text}
+/* 커서: 홈 배경 조형물의 윤곽. 아래 화면과 '제외'로 겹침 */
+#cursor{display:none}
+.star,.star *{cursor:none}
+.star textarea,.star :fullscreen{cursor:auto}
+.star #cursor{display:block;position:fixed;inset:0 auto auto 0;width:38px;height:38px;margin:-19px 0 0 -19px;padding:0;border:0;background:none;overflow:visible;pointer-events:none;mix-blend-mode:exclusion;opacity:0;will-change:transform}
+.star #cursor.on{opacity:1}
+#cursor svg{display:block;width:100%;height:100%;fill:#fff;transition:transform .18s}
+#cursor.link svg{transform:scale(1.35)}

@@ -41,12 +41,31 @@ document.querySelectorAll('.slides').forEach(box=>{
   box.classList.add('many');show(0);
 });
 
+// 별 커서: 마우스가 있는 기기에서만 사용
+const star=document.getElementById('cursor');
+const useStar=matchMedia('(hover:hover) and (pointer:fine)').matches&&!!star.showPopover;
+// 열린 창보다 위에 보이도록 맨 위 레이어로 다시 올림
+function raise(){if(useStar){if(star.matches(':popover-open'))star.hidePopover();star.showPopover()}}
+if(useStar){
+  document.documentElement.classList.add('star');
+  raise();
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'){star.classList.remove('on');return}
+    star.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';
+    const t=e.target.closest?e.target:document.body;
+    star.classList.toggle('on',!t.closest('textarea'));
+    star.classList.toggle('link',!!t.closest('a,button'));
+  },{passive:true});
+  document.documentElement.addEventListener('mouseleave',()=>star.classList.remove('on'));
+}
+
 // #about, #contact-form 주소로 창 열기
 const dialogs={'#about':'dlg-about','#contact-form':'dlg-contact-form'};
 function route(){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const id=dialogs[location.hash];
   if(id)document.getElementById(id).showModal();
+  raise();
 }
 addEventListener('hashchange',route);
 document.querySelectorAll('dialog').forEach(d=>{
