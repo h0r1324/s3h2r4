@@ -11,6 +11,36 @@ document.querySelectorAll('.icon img,.media').forEach(el=>{
   else el.addEventListener('error',()=>missing(el),{once:true});
 });
 
+// 갤러리 슬라이드: .slides 안에 .media를 순서대로 넣으면 자동으로 동작
+document.querySelectorAll('.slides').forEach(box=>{
+  const count=()=>[...box.querySelectorAll('.media')];
+  if(count().length<2)return;
+  let now=0;
+  const show=n=>{
+    const all=count();now=(n+all.length)%all.length;
+    all.forEach((el,k)=>{
+      el.classList.toggle('on',k===now);
+      if(k!==now&&el.pause)el.pause();
+      if(el.loading==='lazy'&&Math.abs(k-now)<2)el.loading='eager';
+    });
+  };
+  const button=(cls,label,step,path)=>{
+    const b=document.createElement('button');
+    b.className='step '+cls;b.setAttribute('aria-label',label);
+    b.innerHTML='<svg viewBox="0 0 16 16"><path d="'+path+'"/></svg>';
+    b.onclick=()=>show(now+step);box.append(b);
+  };
+  button('prev','이전 이미지',-1,'M10 2 4 8l6 6');
+  button('next','다음 이미지',1,'m6 2 6 6-6 6');
+  let x=null;
+  box.addEventListener('touchstart',e=>{x=e.target.tagName==='VIDEO'?null:e.touches[0].clientX},{passive:true});
+  box.addEventListener('touchend',e=>{
+    if(x===null)return;const d=e.changedTouches[0].clientX-x;x=null;
+    if(Math.abs(d)>40)show(now+(d<0?1:-1));
+  });
+  box.classList.add('many');show(0);
+});
+
 // #about, #contact-form 주소로 창 열기
 const dialogs={'#about':'dlg-about','#contact-form':'dlg-contact-form'};
 function route(){
